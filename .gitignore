@@ -1,0 +1,11 @@
+# per machine / per user: never in the repo
+ko/
+*.npz
+paper*.json
+probe_result*.json
+paint*_overlay.png
+paper_frame.png
+calib_dots*
+crash_log.txt
+__pycache__/
+*.pyc
