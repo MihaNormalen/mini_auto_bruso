@@ -123,3 +123,9 @@ DISH_SQUARE_MM = 22.0
 
 # Z 0 is set by hand with the tip on the paper on every sheet, so the probe expects the touch at 0.
 ZERO_AT_TOUCH = True
+
+# 12-08: the small brush holds little paint: dip far more often than the big machine (70-90 mm for a 4.5 mm stroke).
+# 20-30 mm for a 1.5 mm line; a 2.6 mm mark counts 1.7x (dips after ~12-18 mm), a 1.1 mm line 0.7x (~27-40 mm).
+DIP_MIN_MM = 20.0
+DIP_MAX_MM = 30.0
+DIP_REF_WIDTH_MM = 1.5
