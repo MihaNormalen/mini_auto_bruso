@@ -129,3 +129,6 @@ ZERO_AT_TOUCH = True
 DIP_MIN_MM = 20.0
 DIP_MAX_MM = 30.0
 DIP_REF_WIDTH_MM = 1.5
+
+# 12-08: the rough camera calibration can be 2-3 mm off at the sheet's edge (a probe mark landed on the edge): lines further in
+PROBE_INSET_MM = 5.0
