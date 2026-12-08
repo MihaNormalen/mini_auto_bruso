@@ -683,7 +683,13 @@ def plan_picture(frame, probes, dish, cal, path, det=None, steps=None):
             pa = V.mm_to_px_array(cal["H_inv"], [tuple(o)])[0]
             cv2.putText(out, "short strokes", (int(pa[0]), int(pa[1]) + 20), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 0, 255), 2, cv2.LINE_AA)
         c = V.mm_to_px_array(cal["H_inv"], [(dish[0], dish[1])])[0]
-        cv2.circle(out, (int(c[0]), int(c[1])), max(6, int(dish[2] * 2.9)), (255, 128, 0), 3, cv2.LINE_AA)
+        side = getattr(S, "DISH_SQUARE_MM", None)                              # (2026-12-08) square cups (the mini)
+        if side:
+            q = V.mm_to_px_array(cal["H_inv"], [(dish[0] + ax * side / 2, dish[1] + ay * side / 2)
+                                                for ax, ay in ((-1, -1), (1, -1), (1, 1), (-1, 1))]).astype(np.int32)
+            cv2.polylines(out, [q], True, (255, 128, 0), 3, cv2.LINE_AA)
+        else:
+            cv2.circle(out, (int(c[0]), int(c[1])), max(6, int(dish[2] * 2.9)), (255, 128, 0), 3, cv2.LINE_AA)
         cv2.putText(out, "paint dish", (int(c[0]) + 10, int(c[1]) - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 128, 0), 2, cv2.LINE_AA)
         ok = cv2.imwrite(path, out)
         if not ok:
@@ -1040,7 +1046,10 @@ def analyse(frame1, frame2, plan, cal, det_poly, contact_guess):
 
 
 def contact_guess_from(cfg):
-    """Where the paint touches, to start the ramps from: the last good probe result if there is one, else the settings."""
+    """Where the paint touches, to start the ramps from: the last good probe result if there is one, else the settings.
+    A machine whose Z 0 is set by hand at the touch on every sheet (ZERO_AT_TOUCH) expects the touch at 0."""
+    if getattr(S, "ZERO_AT_TOUCH", False):
+        return 0.0
     try:
         if os.path.exists(PROBE_FILE):
             with open(PROBE_FILE, encoding="utf-8") as f:

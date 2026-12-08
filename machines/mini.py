@@ -42,7 +42,7 @@ HOME = "manual"
 # BACKLASH (play in the small geared steppers): machine.py takes it up while sending (Dominik's Backlash_fix, for a stream).
 # 0.5 / 1.6 are the defaults of Backlash_fix - measure them on doms (a test pattern of lines both ways) and correct here.
 BACKLASH_X_MM = 0.5
-BACKLASH_Y_MM = 1.6
+BACKLASH_Y_MM = 0.5
 BACKLASH_FEED = 200
 
 # HOMING BY THE FRAME (user, 2026-12-06): 150 mm to -X -Y (the steppers slip at the ends), -10 mm in Z, zero there.
@@ -90,3 +90,36 @@ SIGN_YEAR_MM = 4.0
 # PROBE on the small sheet (2026-12-06): the rail stands over one edge while the camera looks -> two lines, on the free edges
 PROBE_COUNT = 2
 PROBE_PAIR = ("top", "bottom")
+
+# HOW DEEP THE BRUSH MAY PRESS (user, 2026-12-08): at most 3 mm below the paper - a different machine than the big one
+# (the big one goes 6). Z 0 is set by hand with the brush just touching, so the floor is 3 mm under it with the probe's
+# contact (~0.6 mm, 12-07) counted in: nothing - strokes, probe ramps, repairs, dips - is ever sent below Z_MIN_MM.
+Z_MIN_MM = -2.4
+PROBE_BELOW_MM = 3.0
+
+# THE CUPS (user, 2026-12-08: "picking containers is not ok, limit yourself to where they are"). The camera found a "dish"
+# at X 63 Y -93 (out of reach) because a dish may be 200 mm from DIP on the big machine. The mini's palette is one row of
+# small square cups along the X axis at Y about 0..5 (12-08 calibration: white X 4, blue 43, magenta 77, yellow 110,
+# black 142): a dish only counts within 12 mm of DIP_X / DIP_Y, else the brush dips at DIP_X / DIP_Y itself.
+DIP_X = 142.0
+DIP_Y = 4.0
+PALETTE_RADIUS_MM = 12.0
+# the dip moves for a cup ~15 mm wide (the big machine's are for round dishes 50 mm across)
+PAINT_DIP_JITTER = 2.0
+PAINT_DIP_SPIRAL_R = 3.0
+PAINT_WIPE_R = 6.0
+
+# HIGHER OVER THE CUPS (user, 2026-12-08: "dragging over the other containers going in and out of the dip"): the travel to
+# and from a cup and the wipe's way out go this high over the paper's touch (Z_MAX_WORK_MM 20 is the top of the axis).
+HIGH_MM = 18.0
+WIPE_EXIT_MM = 14.0
+
+# (user, 2026-12-08) at most Z -2.5; the safe height over the cups 12 mm; the cups are SQUARE (about 22 mm inside) - the
+# preview draws them as squares, not as the big machine's round dishes
+Z_MIN_MM = -2.5
+HIGH_MM = 12.0
+WIPE_EXIT_MM = 12.0
+DISH_SQUARE_MM = 22.0
+
+# Z 0 is set by hand with the tip on the paper on every sheet, so the probe expects the touch at 0.
+ZERO_AT_TOUCH = True

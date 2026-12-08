@@ -2002,7 +2002,9 @@ class Painter:
             self.dips += 1
             self.gcode += lines
             self.gcode.append("; travel to the next stroke")
-            self.gcode.append(f"G0 X{tx:.3f} Y{ty:.3f} Z{c['z_low']:.3f} F{c['feed']}")
+            self.gcode.append(f"G0 Z{c['z_high']:.3f} F3000")                         # out of the cup row high, sideways, then down
+            self.gcode.append(f"G0 X{tx:.3f} Y{ty:.3f} F{c['feed']}")
+            self.gcode.append(f"G0 Z{c['z_low']:.3f} F3000")
             self.dist_since_dip = 0.0
             self.current_max_dist = random.uniform(c["min_dist"], c["max_dist"])
             self.current_pos = (tx, ty)
@@ -2013,11 +2015,13 @@ class Painter:
             jitter = min(jitter, max(0.0, dr - spiral - 1.0))
         self.dips += 1
         self.gcode.append("\n; --- DIP CYCLE ---")
-        self.gcode.append(f"G0 Z{c['z_low']:.3f} F3000")
+        # (2026-12-08, user: "dragging over the other containers") UP FIRST to the safe height, then sideways, then down:
+        # a diagonal move reached the safe height only over the cup and crossed the neighbouring cups low
+        self.gcode.append(f"G0 Z{c['z_high']:.3f} F3000")
         self._set_speed("travel")
         ax = dx0 + random.uniform(-jitter, jitter)
         ay = dy0 + random.uniform(-jitter, jitter)
-        self.gcode.append(f"G0 X{ax:.3f} Y{ay:.3f} Z{c['z_high']:.3f}")
+        self.gcode.append(f"G0 X{ax:.3f} Y{ay:.3f}")
         dz = self._dip_depth()
         self.gcode.append(f"; dip depth Z {dz:.3f} (dip {self.dips})")
         self.gcode.append(f"G1 Z{dz:.3f} F3000")
@@ -2034,7 +2038,8 @@ class Painter:
         self.gcode.append(f"G0 X{wx:.3f} Y{wy:.3f} F{c['wipe_feed']}")                 # the wipe: its own speed, not whatever the lift left behind
         self.gcode.append(f"G0 Z{c['z_high']:.3f} F3000")
         self.gcode.append("; travel to the next stroke")                               # the repair reuses the dip cycle up to here, not this trip
-        self.gcode.append(f"G0 X{tx:.3f} Y{ty:.3f} Z{c['z_low']:.3f} F{c['feed']}")     # the trip to the next stroke: TRAVEL speed again (the lift set F3000)
+        self.gcode.append(f"G0 X{tx:.3f} Y{ty:.3f} F{c['feed']}")                      # sideways at the safe height (TRAVEL speed: the lift set F3000) ...
+        self.gcode.append(f"G0 Z{c['z_low']:.3f} F3000")                                # ... and only then down, over the paper
         self.dist_since_dip = 0.0
         self.current_max_dist = random.uniform(c["min_dist"], c["max_dist"])
         self.current_pos = (tx, ty)
@@ -2668,7 +2673,13 @@ def draw_overlay(frame, H, H_inv, layers_out, dishes, cfg, det, out_png, art=Non
     def mark(x, y, r, text, col):
         p = mm_to_px_array(H_inv, [(x, y)])[0]
         if -50 <= p[0] < w + 50 and -50 <= p[1] < h + 50:
-            cv2.circle(out, (int(p[0]), int(p[1])), max(8, int(r * px_per_mm)), col, 3, cv2.LINE_AA)
+            side = getattr(S, "DISH_SQUARE_MM", None)                          # (2026-12-08) square cups (the mini): their square
+            if side:
+                c = mm_to_px_array(H_inv, [(x - side / 2, y - side / 2), (x + side / 2, y - side / 2),
+                                           (x + side / 2, y + side / 2), (x - side / 2, y + side / 2)]).astype(np.int32)
+                cv2.polylines(out, [c], True, col, 3, cv2.LINE_AA)
+            else:
+                cv2.circle(out, (int(p[0]), int(p[1])), max(8, int(r * px_per_mm)), col, 3, cv2.LINE_AA)
             cv2.putText(out, text, (int(p[0]) + 12, int(p[1]) - 12), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 0), 5, cv2.LINE_AA)
             cv2.putText(out, text, (int(p[0]) + 12, int(p[1]) - 12), cv2.FONT_HERSHEY_SIMPLEX, 0.8, col, 2, cv2.LINE_AA)
     def cup_mark(cup, text, col):                                              # a cup: its rim, where the camera sees it
@@ -4887,9 +4898,11 @@ def stream_gcode(machine, code, cfg, preview=None, checker=None, photos=None):
                 left = elapsed * (cum[-1] - est_done) / est_done if est_done > 0 else 0
                 vprint(f"   {i}/{total} lines ({100 * i / total:.0f}%), about {left / 60:.0f} min left")
     except KeyboardInterrupt:
-        print("\nstopped by you - lifting the brush")
+        print("\nstopped by you - lifting the brush and moving it out of the way (the camera place)")
         try:
             machine.send_line(f"G0 Z{cfg['z_high']:.3f} F3000")
+            sx, sy = cfg.get("snapshot", (S.SNAPSHOT_X, S.SNAPSHOT_Y))     # (2026-12-08, user) up AND away: the sheet can be changed
+            machine.send_line(f"G0 X{float(sx):.3f} Y{float(sy):.3f} F{cfg['feed']}")
             machine.flush_motion()
         except Exception:
             pass
