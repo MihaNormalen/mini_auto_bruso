@@ -6,6 +6,8 @@
     python bruso.py z -2                  move the brush up/down (mm, + = up) to find the paper
     python bruso.py zero                  this height = Z 0 (the brush just touching the paper)
     python bruso.py paint drawing.png     paint it (probe lines first, then the strokes); --min 10 = simplify to ~10 minutes
+                                          --style leaf = the infill style (python bruso.py styles); --set NAME=VALUE = any setting
+    python bruso.py styles                the infill styles (pictures: docs/infill_styles.png)
     python bruso.py park                  back to the camera place
 
 Order the first time: home -> camera (focus) -> calibrate -> z / zero -> paint. Settings: machines/mini.py.
@@ -102,9 +104,46 @@ def cmd_calibrate():
     print(f"calibration saved: {out}  (rough, a few mm: the probe lines at the start of every painting correct the rest)")
 
 
+STYLES = {   # INFILL_STYLE: how a shape is filled with strokes (docs/infill_styles.png, the painted sheet docs/styles_sheet_painted.jpg)
+    "skeleton":  "centre-line strokes; the brush presses deeper where the shape is wider (the default)",
+    "leaf":      "leaf-shaped strokes that follow the form",
+    "voronoi":   "calligraphic blobs: one thin-thick-thin stroke per cell, the big ones first",
+    "cells":     "strokes laid cell by cell, following the shape",
+    "bands":     "parallel strokes along each piece's direction, the width follows the shape",
+    "wide":      "fixed-width strokes one width apart (fast)",
+    "lines":     "plain parallel lines (--set INFILL_TYPE=rings: round shapes get rings following the outline)",
+    "field":     "short strokes along the edge direction (experimental)",
+    "painterly": "broken strokes (experimental)",
+}
+
+
+def cmd_styles():
+    print("infill styles (python bruso.py paint drawing.png --style NAME):")
+    print()
+    for k, v in STYLES.items():
+        print(f"  {k:10s} {v}")
+    print()
+    print("mix them: --set INFILL_STYLE_BY_COLOR={'red':'leaf','blue':'voronoi'}  or a drawing.styles.json beside the "
+          "drawing (examples/styles_sheet.styles.json: every style on one sheet)")
+
+
 def cmd_paint(args):
     src = args[0]
-    rest = args[1:]
+    rest = list(args[1:])
+    sets = [x for x in os.environ.get("BRUSOGRAF_SET", "").split(";") if x.strip()]
+    while "--style" in rest:
+        i = rest.index("--style")
+        st = rest[i + 1]
+        if st not in STYLES:
+            sys.exit(f"unknown style '{st}': " + ", ".join(STYLES))
+        sets.append(f"INFILL_STYLE={st}")
+        rest = rest[:i] + rest[i + 2:]
+    while "--set" in rest:
+        i = rest.index("--set")
+        sets.append(rest[i + 1])
+        rest = rest[:i] + rest[i + 2:]
+    if sets:
+        os.environ["BRUSOGRAF_SET"] = "; ".join(sets)
     if "--min" in rest:
         i = rest.index("--min")
         minutes = float(rest[i + 1])
@@ -137,6 +176,8 @@ def main():
         cmd_zero()
     elif c == "paint" and len(a) > 1:
         cmd_paint(a[1:])
+    elif c == "styles":
+        cmd_styles()
     else:
         print(__doc__)
 

@@ -1,0 +1,96 @@
+{
+ "note": "paint.py: each box (x0, y0, x1, y1 in pixels of styles_sheet.png) is planned in its own INFILL_STYLE",
+ "regions": [
+  {
+   "box": [
+    5,
+    5,
+    495,
+    875
+   ],
+   "style": "skeleton"
+  },
+  {
+   "box": [
+    505,
+    5,
+    995,
+    875
+   ],
+   "style": "leaf"
+  },
+  {
+   "box": [
+    1005,
+    5,
+    1495,
+    875
+   ],
+   "style": "voronoi"
+  },
+  {
+   "box": [
+    1505,
+    5,
+    1995,
+    875
+   ],
+   "style": "cells"
+  },
+  {
+   "box": [
+    2005,
+    5,
+    2495,
+    875
+   ],
+   "style": "wide"
+  },
+  {
+   "box": [
+    5,
+    885,
+    495,
+    1755
+   ],
+   "style": "bands"
+  },
+  {
+   "box": [
+    505,
+    885,
+    995,
+    1755
+   ],
+   "style": "field"
+  },
+  {
+   "box": [
+    1005,
+    885,
+    1495,
+    1755
+   ],
+   "style": "painterly"
+  },
+  {
+   "box": [
+    1505,
+    885,
+    1995,
+    1755
+   ],
+   "style": "lines"
+  },
+  {
+   "box": [
+    2005,
+    885,
+    2495,
+    1755
+   ],
+   "style": "lines",
+   "infill_type": "rings"
+  }
+ ]
+}

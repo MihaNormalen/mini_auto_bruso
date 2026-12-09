@@ -48,6 +48,45 @@ The painting starts with two short probe lines in the margin (they measure the t
 real offset), shows you the plan and asks before it paints. Keep `python bruso.py camera` open: the painting
 reads its pictures, so you can watch the whole time.
 
+## Stroke styles (infill)
+
+How a shape is filled with brush strokes. Choose one for a painting with `--style`:
+
+```
+python bruso.py styles                               # the list
+python bruso.py paint drawing.png --style leaf       # leaf strokes that follow the form
+python bruso.py paint drawing.png --style voronoi --min 10
+```
+
+| `--style` | What it does |
+|---|---|
+| `skeleton` | centre-line strokes; the brush presses deeper where the shape is wider (the default) |
+| `leaf` | leaf-shaped strokes that follow the form |
+| `voronoi` | calligraphic blobs: one thin-thick-thin stroke per cell, the big ones first |
+| `cells` | strokes laid cell by cell, following the shape |
+| `bands` | parallel strokes along each piece's direction; the width follows the shape |
+| `wide` | fixed-width strokes, one width apart (fast) |
+| `lines` | plain parallel lines; with `--set INFILL_TYPE=rings` round shapes get rings that follow the outline |
+| `field` | short strokes along the edge direction (experimental) |
+| `painterly` | broken strokes (experimental) |
+
+![The same test shapes in every style](docs/infill_styles.png)
+
+The same shapes painted by the brushograph, one column per style:
+
+![Every style painted on one sheet](docs/styles_sheet_painted.jpg)
+
+More pages with each style in colour: [docs/infill_styles.pdf](docs/infill_styles.pdf).
+
+**Mixing styles on one painting**
+- a style per colour: `--set "INFILL_STYLE_BY_COLOR={'red': 'leaf', 'blue': 'voronoi'}"`
+- a style per region: put `drawing.styles.json` beside `drawing.png` with boxes (in the picture's pixels) and a style
+  for each. Paint the example to see every style on your own machine:
+  `python bruso.py paint examples/styles_sheet.png`
+
+**Any setting for one run:** `--set NAME=VALUE` (several times if you like), e.g. `--set PAINT_FEED=900`. It wins over
+`settings.py` and `machines/mini.py` for that painting only (it sets the environment variable `BRUSOGRAF_SET`).
+
 ## Settings
 
 Everything about the machine is in `machines/mini.py`: working area (150 x 150 mm), speeds, backlash,

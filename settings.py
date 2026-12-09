@@ -886,3 +886,19 @@ if STROJ:
     _p = _os.path.join(_dir, "machines", STROJ + ".py")
     exec(compile(open(_p, encoding="utf-8").read(), _p, "exec"))
     print(f"(machine profile: {STROJ} - {_p})")
+
+# (2026-12-09) SETTINGS FOR ONE RUN, from the command line: the environment variable BRUSOGRAF_SET, e.g.
+# BRUSOGRAF_SET="INFILL_STYLE=leaf; PAINT_FEED=900" (bruso.py paint --style leaf / --set NAME=VALUE does this). They win
+# over settings.py and the machine profile; the processes paint.py starts get the same values.
+_run_set = _os.environ.get("BRUSOGRAF_SET", "")
+if _run_set.strip():
+    import ast as _ast
+    for _kv in _run_set.split(";"):
+        if "=" in _kv:
+            _k, _v = (_x.strip() for _x in _kv.split("=", 1))
+            try:
+                _v = _ast.literal_eval(_v)
+            except (ValueError, SyntaxError):
+                pass                                   # a plain word stays a string: INFILL_STYLE=leaf
+            globals()[_k] = _v
+            print(f"(this run: {_k} = {_v!r})")
