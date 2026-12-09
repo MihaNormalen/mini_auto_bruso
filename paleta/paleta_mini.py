@@ -1,6 +1,6 @@
 """paleta_mini.py - the mini brushograph's palette in ONE printable piece (2026-12-08):
 12 paint cups (2 rows of 6) + along the front a rinser and a BLOTTER (a bed for folded paper towel: after rinsing the
-brush is pressed dry there), 150 x 50 mm inside, 10 mm high (the X gantry passes over it), with a dovetail tongue at each end.
+brush is pressed dry there), 120 x 50 mm, 9 mm high (the X gantry passes over it), with a dovetail tongue at each end.
 
     python paleta_mini.py            -> paleta_mini.stl (print flat, no supports) + paleta_mini_drzalo.stl (a holder: print TWO,
                                         one for each end, screwed or glued to the board) + paleta_mini_top.png (a drawing from above)
@@ -11,26 +11,25 @@ Design rules for a brush machine:
   - the cups are SHALLOW (6 mm: little paint, the brush reaches the bottom), the rinser DEEP (10.8 mm: lots of water)
   - the rims are all ONE height (H), so one safe height clears everything; H is low so the X gantry passes over
   - ribs in the rinser's floor scrub the brush clean; a small ramp on each cup's back wall to wipe on
-  - a notch at every corner of the base gives the camera fixed points (and a rounded outside corner the hand)."""
+  - no notches in the base: they cut through the floor at the corner cups (leaked, 12-09); the camera finds the board anyway."""
 import os
 
 import numpy as np
 from manifold3d import Manifold, Mesh
 
-L, D, H = 150.0, 50.0, 10.0          # the body: length (machine X), depth (machine Y), height - low: the X gantry passes over
-WALL, INNER, FLOOR = 1.6, 1.2, 1.2   # outside wall, walls between, floor of the rinser
+L, D, H = 120.0, 50.0, 9.0           # the body: length (machine X), depth (machine Y), height - low: the X gantry passes over
+WALL, INNER, FLOOR = 1.6, 1.2, 1.2   # outside wall, walls between, the floor of every cup and the rinser (6 layers: tight)
 COLS, ROWS = 6, 2
 RINSE_D = 12.0                       # the front row's inside depth (rinser + blotter)
 BLOT_L = 25.0                        # the blotter's length (right end of the front row); the rinser takes the rest
-BLOT_DEPTH = 8.0                     # how deep its bed is: folded paper towel - the brush presses into it, never onto plastic
-CUP_DEPTH = 6.0                      # how deep a cup is (from the rim)
+BLOT_DEPTH = H - FLOOR                   # how deep its bed is: folded paper towel - the brush presses into it, never onto plastic
+CUP_DEPTH = H - FLOOR                # as deep as the height allows over the floor
 RIB_H, RIB_W, RIB_N = 5.0, 1.2, 9    # obstacles across the rinser: 5 mm high, the brush goes through them in the water
-NOTCH = 3.0                          # corner marks for the camera
 # MOUNTING (2026-12-08, user: "slide in and out, a tail on the sides, one left and one right"): each END of the palette has a
 # dovetail TONGUE (seen from above: narrow at the palette, wide at its tip). Two equal HOLDERS are screwed or glued to the
 # board; each has the matching dovetail slot, open at the top. The palette drops into both from above and is locked in X and Y
 # - always the same place, so the cup positions stay valid. Lift it out for cleaning.
-TONGUE_L, TONGUE_ROOT, TONGUE_TIP, TONGUE_H = 8.0, 14.0, 20.0, 4.0   # out from the end, width at the palette, at the tip, height
+TONGUE_L, TONGUE_ROOT, TONGUE_TIP, TONGUE_H = 8.0, 14.0, 20.0, 5.0   # out from the end, width at the palette, at the tip, height
 GAP = 0.25                                                   # play in the slot (0.2-0.3 for a normal FDM print)
 HOLD_WALL, HOLD_W, HOLD_FLANGE = 3.0, 34.0, 9.0              # holder: wall around the slot, its width (Y), screw flange outwards
 SCREW_D = 3.4                                                # screw hole in each flange (M3 / wood screw), countersunk
@@ -68,9 +67,6 @@ def build():
             ramp = Manifold.cube((cup_w, 2.0, 2.0)).rotate((45, 0, 0)).translate((x0, y0 + cup_d, H - 2.0))
             body = body + (ramp ^ box(x0, y0, H - CUP_DEPTH, x0 + cup_w, y0 + cup_d, H))
             cups.append((x0 + cup_w / 2, y0 + cup_d / 2))
-    for x in (0, L):                                          # corner notches (camera marks)
-        for y in (0, D):
-            body = body - box(x - NOTCH, y - NOTCH, -1, x + NOTCH, y + NOTCH, 1.0)
     body = body + tongue(0.0, -1) + tongue(L, +1)              # the dovetail tongues at both ends
     return body, cups, cup_w, cup_d, (rx0, ry0, rx1, ry1, bx0, bx1)
 

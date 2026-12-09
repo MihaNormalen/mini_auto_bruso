@@ -1,4 +1,4 @@
-﻿"""
+"""
 paint.py - artwork -> G-code for the brush plotter, and (by default) painting it.
 
     python paint.py artwork.png out.gcode            (or set ARTWORK in settings.py and run: python paint.py)
@@ -2002,9 +2002,12 @@ class Painter:
             self.dips += 1
             self.gcode += lines
             self.gcode.append("; travel to the next stroke")
-            self.gcode.append(f"G0 Z{c['z_high']:.3f} F3000")                         # out of the cup row high, sideways, then down
-            self.gcode.append(f"G0 X{tx:.3f} Y{ty:.3f} F{c['feed']}")
-            self.gcode.append(f"G0 Z{c['z_low']:.3f} F3000")
+            if bool(getattr(S, "CUP_DIAGONAL_CLIMB", True)):          # (12-08) the block ends beside the palette AND the rinser at
+                self.gcode.append(f"G0 X{tx:.3f} Y{ty:.3f} Z{c['z_low']:.3f} F{c['feed']}")   # the safe height: down diagonally
+            else:
+                self.gcode.append(f"G0 Z{c['z_high']:.3f} F3000")                     # out of the cup row high, sideways, then down
+                self.gcode.append(f"G0 X{tx:.3f} Y{ty:.3f} F{c['feed']}")
+                self.gcode.append(f"G0 Z{c['z_low']:.3f} F3000")
             self.dist_since_dip = 0.0
             self.current_max_dist = random.uniform(c["min_dist"], c["max_dist"])
             self.current_pos = (tx, ty)
@@ -2767,6 +2770,9 @@ def run(img_path, cfg, out_gcode, frame=None, det=None):
             print(f"dishes and rinse container: as found before the first pass ({SCENE_KEEP})")
         else:
             seen = PL.find_pools(frame, cal["H"], det["corners_px"] if det else None)
+            if getattr(S, "PALETTE_FOLLOW", False):                            # (2026-12-08) the mini's palette: found by its
+                import paleta_mini_cups as PMC                                 # picture, every cup and the rinser follow it
+                PMC.follow(frame)
             if getattr(S, "RINSE_FILE", "rinse.json") is not None:             # the rinse container where the camera sees it now
                 import rinse as RN
                 cfg["rinse"] = RN.choose(frame, cal["H"], cal["H_inv"], det["corners_px"] if det else None, cfg.get("rinse"))
@@ -3064,7 +3070,7 @@ def go_to_snapshot(machine, cfg, settle=1.0):
 def capture_fresh(cap, max_s=6.0):
     """Some cameras hand out OLD frames for the first moments after opening (driver buffer). Two live frames are never
     identical (sensor noise), so read until the picture has visibly changed several times. Returns (frame, live?)."""
-    t0, prev, changes, frame = time.time(), None, 0, None
+    t0, prev, changes, frame, lum = time.time(), None, 0, None, []
     while time.time() - t0 < max_s:
         ok, f = cap.read()
         if not ok:
@@ -3072,7 +3078,9 @@ def capture_fresh(cap, max_s=6.0):
         if prev is not None and float(np.mean(np.abs(f.astype(np.int16) - prev.astype(np.int16)))) > 0.02:
             changes += 1
         prev = frame = f
-        if changes >= 8 and time.time() - t0 > 0.8:
+        lum.append(float(f[::8, ::8].mean()))                     # (12-08) and until the exposure has SETTLED: the first frames
+        steady = len(lum) >= 8 and max(lum[-6:]) - min(lum[-6:]) < 1.5   # after opening came dark and differently framed
+        if changes >= 8 and steady and time.time() - t0 > 1.5:
             break
     return frame, changes >= 3
 
@@ -5077,7 +5085,8 @@ def main(argv=None):
                     "later passes load it (the camera photo is still taken for the dishes)")
     ap.add_argument("--paper", default="auto", help="auto (default) = photograph the paper now; paper.json = saved earlier; none = old mama.py offsets, no camera")
     ap.add_argument("--frame", help="use this saved camera picture instead of the camera (implies --plan_only)")
-    ap.add_argument("--margin", type=float, default=10.0, help="empty paper all round, mm (default 10)")
+    ap.add_argument("--margin", type=float, default=float(getattr(__import__("settings"), "PAINT_MARGIN_MM", 10.0)),
+                    help="empty paper all round, mm (default PAINT_MARGIN_MM in settings.py, 10)")
     ap.add_argument("--rotate", default=None,
                     help="auto (default, ROTATE in settings.py: turned by 90 degrees when it then fits larger on the paper), 0 (always upright) or 90")
     ap.add_argument("--color", default=getattr(__import__("settings"), "PAINT_COLOR", "auto"),   # main() imports S itself further down

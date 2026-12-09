@@ -56,6 +56,16 @@ where the paint dish is (`DIP_X`, `DIP_Y`), where the head waits for photos (`SN
 moves only Z; use FluidNC's web page to jog X/Y) and write the numbers there.
 The general painting settings are in `settings.py`.
 
+## The 12-cup palette (`paleta/`)
+
+`paleta/paleta_mini.py` makes the printable palette (12 cups, rinser, blotter; 1.2 mm floor). Prime it before use
+so it does not leak. The front row holds the opaque colours, and **behind each opaque cup sits the same colour,
+transparent** (`CUP_ROW_SAME_COLOUR`). Write what you filled into `CUP_ROWS` in `machines/mini.py` (front row only)
+and the white cups into `CUP_WHITE_CUPS`. Copy `paleta/paleta_mini_polozaj.json` into `ko/` (the measured cup
+places; re-measure them on your machine). With `PALETTE_FOLLOW` every job matches the camera's view to the
+reference view, so a zoom or a bumped camera does not move the cups; the sheet is never searched on the
+palette's side.
+
 ## Safety
 
 The machine has no end stops and no soft limits: homing drives the steppers into the frame on purpose

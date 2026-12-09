@@ -775,8 +775,8 @@ COLOR_LAYERS = True        # (2026-11-29, user) PAINTING IN LAYERS: the backgrou
                            #   then the figure (ko/comfy/<name>_person.png) with an opaque underlayer, then the whole. F = next layer
 COLOR_LAYER_GROW_MM = 1.5  #   the figure layer reaches this far over the figure's outline
 COLOR_LAYER_OPAQUE_FIRST = True  #   the figure layer starts with a covering paint
-COLOR_SCREENS = True       # (2026-11-29, Muhovič's grammar of light screens) at a depth break only the FRONT plane's side stays crisp,
-COLOR_SCREENS_MM = 3.0     #   the plane behind opens towards it; this far across the break is looked at
+COLOR_SCREENS = True       # (2026-12-09, Muhovič's grammar of light screens) every depth plane crisp along its top, open along its
+COLOR_SCREENS_MM = 3.0     #   bottom (side by side: the front one crisp); this far across the break is looked at
 COLOR_PROTECT = True       # (2026-11-29) THE TOP LAYER PROTECTED: spots already near the picture (dE under COLOR_PROTECT_DE) in patches
 COLOR_PROTECT_DE = 5.0     #   bigger than COLOR_PROTECT_MIN_MM are left out of the passes (not the finish): corrections go round them
 COLOR_PROTECT_MIN_MM = 4.0
@@ -802,6 +802,11 @@ COLOR_NO_WAIT_STOP_GAIN = 0.03     # (2026-11-30 night) while the last pass drie
 # (2026-11-30 night, Muhovič: PROSTORSKI KLJUČI) - also by words: python color_paint.py paint N --nacin "okrepi plane, risba spredaj"
 COLOR_PLANE_KEY = 0.0              # the colour depth key: near planes purer/warmer, far greyer/cooler/lighter (0 = off; 0.6 = "okrepi plane")
 COLOR_PLANE_KEY_INVERT = False     #   ... the other way round ("obrni plane")
+COLOR_HUE_SCREENS = 0.0            # (2026-12-09, GRAMATIKA BARVNIH EKRANOV) the planes warm and cool in turn, Lab units (0 = off)
+COLOR_FACETS = 0                   # (2026-12-09, FASETA) the modulation in this many flat steps each way (0 = smooth)
+COLOR_VALUE_KEY = None             # (2026-12-09) "high" / "low": the value range pressed into the light / the dark half
+COLOR_SIMULTANEOUS = 0.0           # (2026-12-09, Chevreul) every area pushed away from its surroundings (0 = off)
+FLOW_FAR_MODE = None               # (2026-12-09) the far planes' strokes: None = weak ones lie down, "form", "horizontal"
 COLOR_FINISH_EDGES_WHERE = "all"   # the finish's edges: "all" ("risba povsod") or "near" ("risba spredaj": the near planes and the figure)
 COLOR_FINISH_NEAR_MIN = 0.5        #   "near" = this far forward in the planes (0 far .. 1 near)
 

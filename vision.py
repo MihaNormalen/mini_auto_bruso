@@ -457,6 +457,22 @@ def detect_paper(frame, H, H_inv, seed_px=None, calib_mm=None):
     # thin overlay lines / grid / pen marks must not cut the paper apart
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+    try:                                         # (12-09) the palette's side is never paper (its white blotter touched the sheet)
+        import cups as CU
+        pe = CU.palette_edge()
+    except Exception:
+        pe = None
+    if pe is not None:
+        st_ = 8
+        gy, gx = np.mgrid[0:h:st_, 0:w:st_]
+        pts = np.stack([gx.ravel(), gy.ravel()], 1).astype(float)
+        if _lens_of(H) is not None:
+            mm_ = np.asarray(px_to_mm_array(H, pts), float)
+        else:
+            mm_ = cv2.perspectiveTransform(pts.reshape(-1, 1, 2).astype(np.float32), H).reshape(-1, 2)
+        side = (mm_ @ pe[0] < pe[1]).reshape(gy.shape).astype(np.uint8)
+        side = cv2.resize(side, (w, h), interpolation=cv2.INTER_NEAREST)
+        mask[side > 0] = 0
     if seed_px is None and calib_mm is not None:
         c = np.mean(np.asarray(calib_mm, float), axis=0)
         seed_px = mm_to_pixel(H_inv, float(c[0]), float(c[1]))

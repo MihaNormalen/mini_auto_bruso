@@ -116,12 +116,14 @@ WIPE_EXIT_MM = 14.0
 
 # (user, 2026-12-08) at most Z -2.5; the safe height over the cups 12 mm; the cups are SQUARE (about 22 mm inside) - the
 # preview draws them as squares, not as the big machine's round dishes
-Z_MIN_MM = -2.5
+Z_MIN_MM = -4.0                # (12-09) the probe came only ALMOST to the paper at -2.5: 4 mm of room, the probe finds the real touch
+PROBE_BELOW_MM = 4.0           # ... and the probe line goes all the way down to it
 HIGH_MM = 12.0
 WIPE_EXIT_MM = 12.0
 DISH_SQUARE_MM = 22.0
 
-# Z 0 is set by hand with the tip on the paper on every sheet, so the probe expects the touch at 0.
+# 12-08: Z 0 is set by hand with the tip on the paper on every sheet, so the probe expects the touch at 0
+# (the remembered contact from an earlier Z 0 sent the ramps 3 mm too high: no marks).
 ZERO_AT_TOUCH = True
 
 # 12-08: the small brush holds little paint: dip far more often than the big machine (70-90 mm for a 4.5 mm stroke).
@@ -131,4 +133,80 @@ DIP_MAX_MM = 30.0
 DIP_REF_WIDTH_MM = 1.5
 
 # 12-08: the rough camera calibration can be 2-3 mm off at the sheet's edge (a probe mark landed on the edge): lines further in
-PROBE_INSET_MM = 5.0
+PROBE_INSET_MM = 3.0
+
+# 12-08 THE NEW PALETTE (paleta/paleta_mini.py: 120 x 50 x 9 mm, 12 cups 18.5 x 16.2, rinser + blotter towards the paper),
+# measured with the camera: ko/paleta_mini_polozaj.json. Front row (cups 1-6) at Y 16.3, back row (7-12) at Y -1.1: the
+# machine stops at Y 0, so a back cup is dipped at Y 2.5 (its paper-side half). Rinser centre (108.1, 31.6), blotter (49.1, 31.6).
+# The paper must start at Y >= 44 (the palette's front edge is at Y 39).
+PALETTE_MINI = "ko/paleta_mini_polozaj.json"
+DIP_X = 144.2                # cup 1 until the colours are placed
+DIP_Y = 16.3
+PALETTE_RADIUS_MM = 8.0      # half a cup: a dish found further away is not used
+DISH_SQUARE_MM = 17.0
+PAINT_DIP_SPIRAL_R = 2.5
+PAINT_WIPE_R = 5.5           # the wipe stays inside the 16 mm cup
+HIGH_MM = 12.0               # 3 mm over the 9 mm rims
+
+# 12-08 COLOUR ON THE MINI: the same cups / rinse logic as the big machine, at the mini palette's size (9 mm rims, 0.6 mm floor).
+CUP_FILE = "cups_mini.json"
+RINSE_FILE = "rinse_mini.json"
+CUP_REFIT = False                       # the palette sits in its holders: no camera re-fit of the big machine's pieces
+CUP_HOLDER_MM = (120.0, 50.0)
+CUP_INSIDE_MM = (18.5, 16.2)            # along X, across (Y)
+CUP_RIM_MM = 9.0                        # the rims over the board
+CUP_FLOOR_MM = 1.2                      # (12-09) the new palette: 1.2 mm floor, no corner notches, primed
+CUP_CLEAR_MM = 3.0
+CUP_ROW_SAME_COLOUR = True              # (12-09, user) the transparent sits BEHIND its opaque: the same colour, front and back
+CUP_WHITE_CUPS = (6, 12)                # (12-09 new palette) the white cups (opaque and transparent white, the last row)
+CUP_OPAQUE_SIDE = "paper"
+CUP_KEEP_OUT_MM, CUP_LOCK_MM = 3.0, 2.0
+CUP_WIPE_BELOW_RIM_MM, CUP_WIPE_PAST_RIM_MM, CUP_WIPE_SPREAD_MM = 2.0, 2.0, 4.0
+CUP_STIR_MM, CUP_MIX_WALL_MM, CUP_MIX_ZIGZAG_MM, CUP_MIX_ZIGZAG_WALL_MM, CUP_MIX_BOB_MM = 2.5, 3.0, 2.0, 4.0, 1.0
+RINSE_BOX_MM = (91.0, 12.0, 9.0)        # the rinser: length, width, rim height
+RINSE_PAPER_MM = 0.15
+RINSE_CLEAR_MM = 3.0
+RINSE_SCRUB_BELOW_RIM_MM = 6.5          # scrub at 2.5 mm over the board: through the 5 mm obstacles, in the water
+RINSE_END_MARGIN_MM, RINSE_KEEP_OUT_MM, RINSE_LOCK_MM, RINSE_WALL_MM = 6.0, 3.0, 2.0, 1.2
+RINSE_DRY_INSIDE_MM, RINSE_BOB_MM, RINSE_PRESS_MM = 10.0, 2.0, 1.5
+BLOT_BELOW_RIM_MM, BLOT_PRESS_MM, BLOT_STEP_MM = 1.5, 1.0, 2.0   # the paper towel fills the 8 mm bed up to the rim
+RINSE_SEEN_BIGGER = 1.01             # (12-09) the 9 mm rim seen ~1 % bigger (the camera is high); 1.05 was my guess and pushed the back cups' colour samples onto the yellow walls
+# the paper side of a front cup IS the rinser: the wipe slides over the rim AT rim height and lifts right after, never into it
+CUP_WIPE_BELOW_RIM_MM, CUP_WIPE_PAST_RIM_MM = 0.0, 0.5
+CUP_HOLDER_MM = (120.0, 36.0)           # the no-go area of the cups = the two cup rows (the rinser has its own)
+CUP_DETECT = False                      # the big machine's palette search found "holders" off the board: the mini's places are fixed
+CUP_DIAGONAL_CLIMB = False             # the rinser lies between the cups and the paper: up to the safe height first, then across
+# 12-08 (user: "margins as small as possible, probes as close to the edge as possible"): probe lines 3 mm in, the picture 5 mm
+PAINT_MARGIN_MM = 5.0
+
+# COLOUR PAINTING on the mini (color_paint.py), 12-09 new palette: the front row the opaque set (white, yellow, cyan, magenta,
+# green, black), behind each the SAME colour transparent. The paints' values are the big machine's, measured from the first pass on.
+COLOR_MEASURED_FILE = "cp_measured_mini.json"   # the mini's own measurements (the big machine's paints are others)
+COLOR_MARGIN_MM = 5.0
+COLOR_TEST_STRIP_MM = 0.0                       # no strip of test strokes: the picture as big as the paper allows
+
+# 12-08 after the first colour pass (user: "it should dip to the bottom, it did not even touch the colour; removing the excess is
+# not working; no long mixing before using a colour"):
+CUP_DIP_START_MM, CUP_DIP_END_MM = 0.2, 0.0    # (12-09, user: deeper) the brush goes to the cup's bottom (0.2 -> 0.0 mm over the floor as the cup empties)
+CUP_DEEPER_STEP_MM = 0.2
+CUP_WIPE_BELOW_RIM_MM = 3.0                    # (12-09, user: deeper) the excess off: the tip 3 mm under the rim, pulled onto the wall facing the paper ...
+CUP_WIPE_PAST_RIM_MM = -0.6                    # ... ending ON the 1.2 mm wall (not past it: there is the rinser), then up
+CUP_MIX_S = 0.0                                # no stirring before use
+CUP_STIR_MM = 2.0                              # the back cups' reachable half is narrow: stir + jitter stay between Y 0 and the wall
+CUP_STIR_LOOPS, CUP_STIR_MM = 0, 0.0           # (user: "it still mixed") no circling in the cup: straight down, a pause, up and wipe
+CUP_SOAK_MS = 400                              # the hairs take up paint while resting at the bottom
+PALETTE_FOLLOW = True                  # every job finds the palette by its picture: cups, rinser and blotter follow it (paleta_mini_cups.py)
+# (12-08 21:10) THE CAUSE of the "moved camera": the camera's own zoom/pan/tilt. settings.py forces 0/0/0 (the big machine's full
+# picture), but the camera does not always take it - the picture jumped between two views (zoom 25 = the mini's calibrated view,
+# zoom 0 = wider and darker). The mini's view, set every time the camera opens:
+CAMERA_ZOOM = 25
+CAMERA_PAN = -129
+CAMERA_TILT = -21
+# (12-08 21:35, user) after the dot calibration and the palette +8 mm:
+CUP_WIPE_PAST_RIM_MM = 0.9                     # the wipe 1.5 mm further: across the 1.2 mm wall and 0.9 mm past it (was -0.6)
+CUP_STIR_LOOPS, CUP_STIR_MM = 1, 1.5           # one small circle at the bottom of the cup (not the long mixing)
+DIP_MIN_MM, DIP_MAX_MM = 40.0, 60.0            # strokes twice as long (a stroke ends where the brush goes to dip)
+CUP_DIAGONAL_CLIMB = True                      # diagonal up from the paper and diagonal down back to it, clear of the rinser
+# (12-09) what each cup holds, as the user fills them: front 1-6 opaque; the back cup 7-12 behind each holds the SAME colour,
+# transparent (CUP_ROW_SAME_COLOUR). The camera still says whether a cup is filled.
+CUP_ROWS = {1: "yellow", 2: "green", 3: "cyan", 4: "magenta", 5: "black", 6: "white"}   # (12-09 new palette)
