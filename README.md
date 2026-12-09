@@ -58,8 +58,10 @@ The general painting settings are in `settings.py`.
 
 ## The 12-cup palette (`paleta/`)
 
-`paleta/paleta_mini.py` makes the printable palette (12 cups, rinser, blotter; 1.2 mm floor). Prime it before use
-so it does not leak. The front row holds the opaque colours, and **behind each opaque cup sits the same colour,
+`paleta/paleta_mini.py` makes the printable palette (12 cups, rinser, blotter; 1.2 mm floor). Ready to print:
+`paleta/paleta_mini.stl` (the palette) and `paleta/paleta_mini_drzalo.stl` (the holders it drops into). Printed for
+the original in PLA: 0.2 mm layers, 15 % infill, 5 mm brim, supports on (about 40 minutes on a Prusa MK4S).
+Prime it (a coat of varnish or primer inside the cups) before use so it does not leak. The front row holds the opaque colours, and **behind each opaque cup sits the same colour,
 transparent** (`CUP_ROW_SAME_COLOUR`). Write what you filled into `CUP_ROWS` in `machines/mini.py` (front row only)
 and the white cups into `CUP_WHITE_CUPS`. Copy `paleta/paleta_mini_polozaj.json` into `ko/` (the measured cup
 places; re-measure them on your machine). With `PALETTE_FOLLOW` every job matches the camera's view to the
